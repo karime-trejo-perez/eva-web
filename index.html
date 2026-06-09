@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVA — Sistema Energético Inteligente</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    background: #F2F2F7; min-height: 100vh;
+    display: flex; justify-content: center;
+}
+.aura-app {
+    width: 100%; max-width: 420px;
+    padding: 48px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.aura-header { text-align: center; margin-bottom: 8px; }
+.aura-subtitle {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.10em;
+    color: #8E8E93; text-transform: uppercase; margin-bottom: 6px;
+}
+.aura-title { font-size: 34px; font-weight: 700; letter-spacing: 0.12em; color: #1C1C1E; }
+.status-pill {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 12px;
+    background: rgba(52,199,89,0.12); border: 0.5px solid rgba(52,199,89,0.35);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: 12px; font-weight: 500; color: #1A7F37; letter-spacing: 0.04em;
+}
+.status-pill.blocked {
+    background: rgba(255,59,48,0.10); border-color: rgba(255,59,48,0.3); color: #C0392B;
+}
+.status-pill.blocked .status-dot { background: #FF3B30; animation: none; }
+.status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #34C759; animation: pulse 2s infinite; flex-shrink: 0;
+}
+@keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:0.5; transform:scale(0.8); }
+}
+.mic-section {
+    display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 8px;
+}
+#mic-btn {
+    width: 72px; height: 72px; border-radius: 50%; background: #fff;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    color: #1C1C1E;
+}
+#mic-btn:hover  { transform: scale(1.05); }
+#mic-btn:active { transform: scale(0.96); }
+#mic-btn.active {
+    background: #007AFF; color: white;
+    box-shadow: 0 0 0 12px rgba(0,122,255,0.15), 0 4px 20px rgba(0,122,255,0.35);
+}
+.mic-label { font-size: 13px; color: #8E8E93; font-weight: 400; }
+.controls-grid { width: 100%; margin-bottom: 8px; }
+.card {
+    background: #fff; border-radius: 20px; padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04);
+}
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.card-icon.blue { background: #007AFF; }
+.card-info { display: flex; flex-direction: column; gap: 2px; }
+.card-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #8E8E93; text-transform: uppercase; }
+.card-name  { font-size: 17px; font-weight: 600; color: #1C1C1E; letter-spacing: -0.01em; }
+.card-sub   { font-size: 12px; color: #8E8E93; margin-top: 1px; }
+.toggle-track {
+    width: 51px; height: 31px; border-radius: 16px; background: #E5E5EA;
+    position: relative; cursor: pointer; flex-shrink: 0;
+    border: none; outline: none; -webkit-appearance: none; appearance: none;
+    transition: background 0.25s ease;
+}
+.toggle-track.on { background: #007AFF; }
+.toggle-thumb {
+    position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    transition: transform 0.25s cubic-bezier(0.34,1.4,0.64,1);
+    pointer-events: none;
+}
+.toggle-track.on .toggle-thumb { transform: translateX(20px); }
+.section-label {
+    width: 100%; font-size: 13px; font-weight: 600;
+    color: #8E8E93; text-transform: uppercase; letter-spacing: 0.06em;
+    padding-left: 4px; margin-top: 8px;
+}
+.device-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.device-card {
+    background: #fff; border-radius: 20px; padding: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04);
+    display: flex; flex-direction: column; gap: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.25s ease, filter 0.25s ease;
+    -webkit-user-select: none; user-select: none;
+}
+.device-card:active { transform: scale(0.97); }
+.device-card.active-ac { background: linear-gradient(135deg,#EFF6FF 0%,#E5F0FF 100%); }
+.device-card.active-dc { background: linear-gradient(135deg,#FFF8EC 0%,#FFF0D3 100%); }
+.device-card.disabled  { opacity: 0.35; filter: grayscale(0.6); pointer-events: none; }
+.device-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.device-icon-wrap {
+    width: 40px; height: 40px; border-radius: 12px; background: #F2F2F7;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.25s ease;
+}
+.device-card.active-ac .device-icon-wrap { background: rgba(0,122,255,0.12); }
+.device-card.active-dc .device-icon-wrap { background: rgba(255,159,10,0.18); }
+.device-name  { font-size: 15px; font-weight: 600; color: #1C1C1E; letter-spacing: -0.01em; }
+.device-state { font-size: 12px; color: #8E8E93; margin-top: 2px; transition: color 0.2s; }
+.device-card.active-ac .device-state { color: #007AFF; }
+.device-card.active-dc .device-state { color: #CC8000; }
+.mini-toggle {
+    width: 38px; height: 23px; border-radius: 12px; background: #E5E5EA;
+    position: relative; cursor: pointer;
+    border: none; outline: none; -webkit-appearance: none; appearance: none;
+    transition: background 0.25s ease; flex-shrink: 0;
+}
+.mini-toggle.on-ac { background: #007AFF; }
+.mini-toggle.on-dc { background: #FF9F0A; }
+.mini-thumb {
+    position: absolute; top: 2px; left: 2px; width: 19px; height: 19px;
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+    transition: transform 0.25s cubic-bezier(0.34,1.4,0.64,1);
+    pointer-events: none;
+}
+.mini-toggle.on-ac .mini-thumb,
+.mini-toggle.on-dc .mini-thumb { transform: translateX(15px); }
+.stat-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.stat-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; color: #636366;
+    background: #F2F2F7; border-radius: 8px; padding: 4px 9px;
+    letter-spacing: 0.02em; transition: background 0.2s, color 0.2s;
+}
+.device-card.active-ac .stat-badge { background: rgba(0,122,255,0.10); color: #007AFF; }
+.device-card.active-dc .stat-badge { background: rgba(255,159,10,0.15); color: #C07800; }
+</style>
+</head>
+<body>
+<div class="aura-app">
+
+    <div class="aura-header">
+        <p class="aura-subtitle">Sistema Energético Inteligente</p>
+        <h1 class="aura-title">E V A</h1>
+        <div class="status-pill">
+            <span class="status-dot"></span>
+            <span id="status-bar">Sincronizando...</span>
+        </div>
+    </div>
+
+    <div class="mic-section">
+        <button id="mic-btn" onclick="startVoice()">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="11" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="8" y1="22" x2="16" y2="22"/>
+            </svg>
+        </button>
+        <span class="mic-label" id="voice-status">Toca para hablar</span>
+    </div>
+
+    <div class="controls-grid">
+        <div class="card" id="card-master">
+            <div class="card-row">
+                <div style="display:flex;align-items:center;gap:14px;">
+                    <div class="card-icon blue">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                        </svg>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Control</span>
+                        <span class="card-name">Master Switch</span>
+                        <span class="card-sub" id="master-sub">Sin salidas activas</span>
+                    </div>
+                </div>
+                <button class="toggle-track" id="btn-master" onclick="toggle('master')">
+                    <div class="toggle-thumb"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-label">Salidas AC</div>
+    <div class="device-row">
+
+        <!-- AC1 -->
+        <div class="device-card" id="card-plug1" onclick="toggle('plug1')">
+            <div class="device-top">
+                <div class="device-icon-wrap" id="ac1-icon-wrap">
+                    <svg id="ac1-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <button class="mini-toggle" id="btn-plug1" onclick="event.stopPropagation();toggle('plug1')">
+                    <div class="mini-thumb"></div>
+                </button>
+            </div>
+            <div>
+                <div class="device-name">Salida AC 1</div>
+                <div class="device-state" id="ac1-state">Inactiva</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-badge" id="ac1-power">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    0 W
+                </div>
+                <div class="stat-badge" id="ac1-uptime">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                    00:00:00
+                </div>
+            </div>
+        </div>
+
+        <!-- AC2 -->
+        <div class="device-card" id="card-plug2" onclick="toggle('plug2')">
+            <div class="device-top">
+                <div class="device-icon-wrap" id="ac2-icon-wrap">
+                    <svg id="ac2-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round">
+                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <button class="mini-toggle" id="btn-plug2" onclick="event.stopPropagation();toggle('plug2')">
+                    <div class="mini-thumb"></div>
+                </button>
+            </div>
+            <div>
+                <div class="device-name">Salida AC 2</div>
+                <div class="device-state" id="ac2-state">Inactiva</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-badge" id="ac2-power">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    0 W
+                </div>
+                <div class="stat-badge" id="ac2-uptime">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                    00:00:00
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="section-label">Salidas DC</div>
+    <div class="device-row">
+
+        <!-- DC1 -->
+        <div class="device-card" id="card-plug3" onclick="toggle('plug3')">
+            <div class="device-top">
+                <div class="device-icon-wrap" id="dc1-icon-wrap">
+                    <svg id="dc1-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round">
+                        <rect x="2" y="7" width="20" height="10" rx="2"/>
+                        <path d="M7 10v4M10 10v4"/>
+                        <path d="M14 12h4"/>
+                    </svg>
+                </div>
+                <button class="mini-toggle" id="btn-plug3" onclick="event.stopPropagation();toggle('plug3')">
+                    <div class="mini-thumb"></div>
+                </button>
+            </div>
+            <div>
+                <div class="device-name">Salida DC 1</div>
+                <div class="device-state" id="dc1-state">Inactiva</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-badge" id="dc1-power">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    0 W
+                </div>
+                <div class="stat-badge" id="dc1-uptime">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                    00:00:00
+                </div>
+            </div>
+        </div>
+
+        <!-- DC2 -->
+        <div class="device-card" id="card-plug4" onclick="toggle('plug4')">
+            <div class="device-top">
+                <div class="device-icon-wrap" id="dc2-icon-wrap">
+                    <svg id="dc2-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linecap="round">
+                        <rect x="2" y="7" width="20" height="10" rx="2"/>
+                        <path d="M7 10v4M10 10v4"/>
+                        <path d="M14 12h4"/>
+                    </svg>
+                </div>
+                <button class="mini-toggle" id="btn-plug4" onclick="event.stopPropagation();toggle('plug4')">
+                    <div class="mini-thumb"></div>
+                </button>
+            </div>
+            <div>
+                <div class="device-name">Salida DC 2</div>
+                <div class="device-state" id="dc2-state">Inactiva</div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-badge" id="dc2-power">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    0 W
+                </div>
+                <div class="stat-badge" id="dc2-uptime">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                    00:00:00
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
