@@ -31,8 +31,8 @@ socket.on('from_device', (data) => {
 
         updateDeviceCard({ cardId:'card-plug1', toggleId:'btn-plug1', stateId:'ac1-state', iconId:'ac1-svg', powerId:'ac1-power', plug:'plug1', isOn:data.p1, isDisabled:!data.m, type:'ac', onState:'Activa · 120V', offState:'Inactiva', power: data.w_ac1, colorOn:'#007AFF', colorOff:'#8E8E93' });
         updateDeviceCard({ cardId:'card-plug2', toggleId:'btn-plug2', stateId:'ac2-state', iconId:'ac2-svg', powerId:'ac2-power', plug:'plug2', isOn:data.p2, isDisabled:!data.m, type:'ac', onState:'Activa · 120V', offState:'Inactiva', power: data.w_ac2, colorOn:'#007AFF', colorOff:'#8E8E93' });
-        updateDeviceCard({ cardId:'card-plug3', toggleId:'btn-plug3', stateId:'dc1-state', iconId:'dc1-svg', powerId:'dc1-power', plug:'plug3', isOn:data.p3, isDisabled:!data.m, type:'dc', onState:'Activa · 12V',  offState:'Inactiva', power: data.w_dc1, colorOn:'#FF9F0A', colorOff:'#8E8E93' });
-        updateDeviceCard({ cardId:'card-plug4', toggleId:'btn-plug4', stateId:'dc2-state', iconId:'dc2-svg', powerId:'dc2-power', plug:'plug4', isOn:data.p4, isDisabled:!data.m, type:'dc', onState:'Activa · 12V',  offState:'Inactiva', power: data.w_dc2, colorOn:'#FF9F0A', colorOff:'#8E8E93' });
+        updateDeviceCard({ cardId:'card-plug3', toggleId:'btn-plug3', stateId:'dc1-state', iconId:'dc1-svg', powerId:'dc1-power', plug:'plug3', isOn:data.p3, isDisabled:!data.m, type:'dc', onState:'Activa · USB-A',  offState:'Inactiva', power: data.w_dc1, colorOn:'#FF9F0A', colorOff:'#8E8E93' });
+        updateDeviceCard({ cardId:'card-plug4', toggleId:'btn-plug4', stateId:'dc2-state', iconId:'dc2-svg', powerId:'dc2-power', plug:'plug4', isOn:data.p4, isDisabled:!data.m, type:'dc', onState:'Activa · USB-C',  offState:'Inactiva', power: data.w_dc2, colorOn:'#FF9F0A', colorOff:'#8E8E93' });
 
         updateMasterSub(data.m, data.p1, data.p2, data.p3, data.p4);
     }
